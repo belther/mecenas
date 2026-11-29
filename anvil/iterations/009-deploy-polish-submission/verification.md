@@ -82,3 +82,15 @@ Conductor: Claude Code (Opus 5.5), side session. Review: `Project Reviewer/revie
 | Front page, 1280 px and 390 px (`local-evidence/iteration-009-front.mjs`) | New paragraph present, no overflow, no page errors. |
 
 Not verified: the `paymentUnavailable` chip on screen. Development has Pix configured and the Convex change is not deployed anywhere; the integration tests cover both configurations. Production shows the old chip until Nabo approves a redeploy.
+
+### Production redeploy and reseed — 2026-11-29 13:33–13:35 (Brasília)
+
+Approved by Nabo in chat on 2026-11-29 ("Yes, go ahead"). Run by the video session, because the side session's safety check refused an approval relayed from another session.
+
+| Step | Result |
+|---|---|
+| `npx convex deploy -y` (90f5268) | Deployed to peaceful-salmon-164. |
+| `npx vercel deploy --prod --yes` | Ready (vamo-ve/mecenas). https://mecenas-azure.vercel.app shows "Convex conectado" and the new shared-examples paragraph. |
+| `node scripts/demo-seed.mjs --production` | A open, B pendingOffer, C awaitingPayment, D review, E approved, F disputed. MECENAS_REVIEWER_USER_ID on prod matches the new reviewer user. B's first offer expires about 2026-11-30 13:35; D auto-approves about 2026-12-02 13:35 (Brasília). |
+
+Not verified: the production sign-in and the "Aceita · Pix desligado nesta demo" chip on screen (both need a sign-in; Nabo's check).
