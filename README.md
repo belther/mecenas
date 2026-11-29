@@ -32,7 +32,18 @@ Read [SPEC.md](SPEC.md) for product rules and [AGENTS.md](AGENTS.md) for boundar
 
 ## Quick start for judges
 
-You need Node.js 22 or newer and a free Convex account. No payment keys are
+**Hosted demo (https://mecenas-azure.vercel.app/painel).** The demo accounts and
+commissions A–F are shared by every judge, and the product deadlines run for
+real from the moment the data was loaded. B's offer expires after 24 hours and
+moves to the backup artist, whose offer expires 24 hours later. D's delivery is
+approved automatically after 72 hours without a client review. An action by one
+judge (for example, declining B or deciding F) is what the next judge sees. A,
+E and F (while undecided) stay interactive; C shows that Pix is off in the
+hosted demo. For a step that has already passed, watch the demo video (link in
+[docs/submissao.md](docs/submissao.md#vídeo)). For your own copy in the
+starting state, run the app locally as below.
+
+**Local copy.** You need Node.js 22 or newer and a free Convex account. No payment keys are
 needed to explore the demo. Run each command from the repository root.
 
 1. Install and start the Convex development backend. Sign in and create a

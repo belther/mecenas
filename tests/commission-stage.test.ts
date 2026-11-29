@@ -27,7 +27,18 @@ describe('commission stage (iteration 009)', () => {
       { offer: 'accepted', funded: true, delivery: 'rejected', dispute: 'refunded' }])).toBe('approved');
     expect(offerStage({ offer: 'accepted', funded: true, delivery: 'rejected' })).toBe('disputed');
     expect(CLIENT_ACTION.has('review') && CLIENT_ACTION.has('awaitingPayment') && !CLIENT_ACTION.has('approved')).toBe(true);
-    expect(Object.keys(STAGE_LABEL)).toHaveLength(9);
+    expect(Object.keys(STAGE_LABEL)).toHaveLength(10);
+  });
+
+  test('MEC-003 an unpaid accepted offer asks for Pix only where Pix is configured', () => {
+    const unpaid = { offer: 'accepted', funded: false } as const;
+    expect(offerStage(unpaid, true)).toBe('awaitingPayment');
+    expect(offerStage(unpaid, false)).toBe('paymentUnavailable');
+    expect(requestStage([unpaid], true)).toBe('awaitingPayment');
+    expect(requestStage([unpaid], false)).toBe('paymentUnavailable');
+    expect(offerStage({ offer: 'accepted', funded: true, delivery: 'review' }, false)).toBe('review');
+    expect(CLIENT_ACTION.has('awaitingPayment')).toBe(true);
+    expect(CLIENT_ACTION.has('paymentUnavailable')).toBe(false);
   });
 
   test('Pix counts as configured only with every sandbox setting', () => {

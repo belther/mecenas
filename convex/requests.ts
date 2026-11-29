@@ -3,6 +3,7 @@ import type { Doc } from './_generated/dataModel';
 import { v } from 'convex/values';
 import { fail, ownedUploads, requireProfile, validateRequest } from './lib/access';
 import { requestStage, type OfferFacts } from '../lib/commission-stage';
+import { pixConfigured } from '../lib/pix-config';
 async function project(ctx: QueryCtx, r: Doc<'requests'>) {
   return { _id: r._id, title: r.title, description: r.description, artType: r.artType, pricePerArtistCents: r.pricePerArtistCents,
     artistSlots: r.artistSlots, status: r.status, exampleUploadIds: r.exampleUploadIds,
@@ -46,7 +47,7 @@ async function stage(ctx: QueryCtx, r: Doc<'requests'>) {
       return { offer: status, funded: !!funded, delivery: delivery?.phase, dispute: dispute?.status };
     })));
   }
-  return requestStage(facts);
+  return requestStage(facts, pixConfigured());
 }
 export const mine = query({ args: {}, handler: async ctx => {
   const client = await requireProfile(ctx, 'client');

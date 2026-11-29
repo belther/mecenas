@@ -62,3 +62,23 @@ One separate reviewer subagent (Claude, subscription; no paid API key) read the 
 8. JSX inside the request card simplified.
 
 Not changed: the public list of demo usernames (the accounts already exist on production and production registration is closed, so nobody can claim them; the lockout exposure is the rate limit above). The review suggested checking that `--prod` works with `--env-file`: the production run shows it did. The reviewer user ID exists only in production's `users` table.
+
+## Independent review fixes — 2026-11-29 (Brasília)
+
+Conductor: Claude Code (Opus 5.5), side session. Review: `Project Reviewer/reviews/mecenas.md` (Codex, tree caaf80b). Start: caaf80b with no code changes. Nothing committed, pushed, deployed or reseeded.
+
+| ID | Confirmed cause | Fix | Evidence |
+|---|---|---|---|
+| MEC-001 (high) — demo actions expire while the demo sits idle | `convex/demoData.ts` schedules the normal clocks: B offer `OFFER_WINDOW` (24 h), backup offer another 24 h, D review `REVIEW_WINDOW` (72 h). After both B offers expire the queue is empty and B stays open with no pending offer. The 008/009 walkthroughs always started from a fresh seed. | Judge-facing text only; 24 h and 72 h rules unchanged. `docs/submissao.md`: "Antes de avaliar" block (what expires, what stays interactive, video fallback, own local copy). README judge quick start: hosted-demo paragraph. Front page (`app/page.tsx`): one sentence pointing to the video in the submission form. Hosted reset: proposed to Nabo, not done. | `tests/demo.test.ts` "MEC-001 an idle hosted demo…" (fake timers): at 24 h − 1 min B is pending and D in review; at 24 h + 1 min Iara's offer is expired and Tomás's pending; at 48 h Tomás's expired, B has no stage, D still in review; at 72 h D approved with release reason `deadline`. A (open, 2 applicants), C (Pix note), E (original download) and F (open in the reviewer queue) unchanged. |
+| MEC-002 (medium) — judges share the same commissions | One set of accounts and commissions per deployment; every session on an account resolves to the same rows. | Text: examples are shared; an action by one judge is what the next sees; same video fallback; local copy (`npm run demo:seed`) gives a judge an isolated starting state. Per-judge scenarios not built (Nabo's decision). | `tests/demo.test.ts` "MEC-002 two sessions…": judge 1 declines B as Iara, judge 2 (separate session, same account) sees `declined`. |
+| MEC-003 (low) — "Aguardando Pix" chip where Pix is off | `requests.mine` computed the stage without the Pix setting; `payments.view` knew it separately. | `lib/commission-stage.ts`: new stage `paymentUnavailable` ("Aceita · Pix desligado nesta demo"), not a client action; `convex/requests.ts` passes `pixConfigured()`. With sandbox Pix the stage stays `awaitingPayment` and filled. | Unit test "MEC-003 an unpaid accepted offer…"; integration: the 009 list test now expects `paymentUnavailable` without Pix settings; "MEC-003 with the sandbox Pix configured…" expects `awaitingPayment` and no `pixUnavailable`. |
+
+| Check | Result |
+|---|---|
+| `npm test` | 6 Node tests and 91 Vitest tests pass (87 before; new: MEC-001 time flow, MEC-002 two sessions, MEC-003 unit and configured-Pix tests). |
+| `npm run typecheck` | Pass. |
+| `npm run build` | Pass. |
+| Read-only walkthrough, 1280 px and 390 px, all five accounts (`local-evidence/iteration-008-walkthrough.mjs`, development data, :3000 dev server) | No page errors, no horizontal overflow, reviewer sees only the queue. Development has sandbox Pix, so C shows "Aguardando Pix" there, as intended. Evidence: ignored `local-evidence/iteration-009-browser/mec-fixes/`. |
+| Front page, 1280 px and 390 px (`local-evidence/iteration-009-front.mjs`) | New paragraph present, no overflow, no page errors. |
+
+Not verified: the `paymentUnavailable` chip on screen. Development has Pix configured and the Convex change is not deployed anywhere; the integration tests cover both configurations. Production shows the old chip until Nabo approves a redeploy.

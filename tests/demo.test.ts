@@ -123,12 +123,12 @@ test('007 payment observation ignores a demo attempt', async () => {
   expect((await t.run(ctx => ctx.db.get(attempt._id)))?.providerId).toBeUndefined();
 });
 
-test('009 the client list shows one stage per commission, and Pix says it is not configured here', async () => {
+test('009 the client list shows one stage per commission, and Pix says it is not configured here (MEC-003: no Pix action chip)', async () => {
   const { login, offer } = await seeded();
   const client = await login('cliente');
   const stages = Object.fromEntries((await client.query(api.requests.mine, {})).map(r => [r.title, r.stage]));
   expect((['A', 'B', 'C', 'D', 'E', 'F'] as const).map(key => stages[DEMO_COMMISSIONS[key].title]))
-    .toEqual([undefined, 'pendingOffer', 'awaitingPayment', 'review', 'approved', 'disputed']);
+    .toEqual([undefined, 'pendingOffer', 'paymentUnavailable', 'review', 'approved', 'disputed']);
   expect(await client.query(api.payments.view, { offerId: await offer('C') })).toMatchObject({ phase: 'awaitingPayment', pixUnavailable: true });
   expect(await client.query(api.payments.view, { offerId: await offer('D') })).not.toHaveProperty('pixUnavailable');
   expect(await client.query(api.payments.view, { offerId: await offer('D') })).not.toHaveProperty('refunded');
@@ -140,4 +140,56 @@ test('009 a declined offer drops out of the stage; the backup offer shows as sen
   const iara = await login('iara');
   await iara.mutation(api.applications.respond, { offerId: await offer('B'), response: 'decline' });
   expect((await client.query(api.requests.mine, {})).find(r => r.title === DEMO_COMMISSIONS.B.title)?.stage).toBe('pendingOffer');
+});
+
+const SANDBOX_PIX = { ABACATEPAY_TEST_MODE: 'true', ABACATEPAY_API_KEY: 'abc_dev_synthetic', ABACATEPAY_WEBHOOK_SECRET: 'synthetic',
+  MECENAS_CPF_HASH_SECRET: 'x'.repeat(32), MECENAS_SYNTHETIC_CPF_HASHES: 'synthetic-hash' };
+
+test('MEC-003 with the sandbox Pix configured, C still asks the client to pay', async () => {
+  const { login, offer } = await seeded();
+  for (const [key, value] of Object.entries(SANDBOX_PIX)) vi.stubEnv(key, value);
+  const client = await login('cliente');
+  expect((await client.query(api.requests.mine, {})).find(r => r.title === DEMO_COMMISSIONS.C.title)?.stage).toBe('awaitingPayment');
+  expect(await client.query(api.payments.view, { offerId: await offer('C') })).not.toHaveProperty('pixUnavailable');
+});
+
+test('MEC-001 an idle hosted demo: B expires at 24 h and 48 h, D approves itself at 72 h, A, C, E and F stay as seeded', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    const { t, result, login, offer } = await seeded();
+    vi.stubEnv('MECENAS_REVIEWER_USER_ID', result.reviewerUserId);
+    const hour = 3600000;
+    const client = await login('cliente'); const iara = await login('iara'); const tomas = await login('tomas');
+    const stageOf = async (key: DemoCommissionKey) => (await client.query(api.requests.mine, {})).find(r => r.title === DEMO_COMMISSIONS[key].title)?.stage;
+    const offerOn = async (actor: typeof iara, key: DemoCommissionKey) => {
+      const requestId = await t.run(async ctx => (await ctx.db.query('requests').collect()).find(r => r.title === DEMO_COMMISSIONS[key].title)!._id);
+      return (await actor.query(api.applications.mine, {})).find((row: { requestId: string }) => row.requestId === requestId)?.offer?.status;
+    };
+    const step = async (ms: number) => { await vi.advanceTimersByTimeAsync(ms); await t.finishInProgressScheduledFunctions(); };
+
+    await step(24 * hour - 60000);
+    expect([await offerOn(iara, 'B'), await stageOf('D')]).toEqual(['pending', 'review']);
+    await step(2 * 60000);
+    expect([await offerOn(iara, 'B'), await offerOn(tomas, 'B'), await stageOf('B')]).toEqual(['expired', 'pending', 'pendingOffer']);
+    await step(24 * hour);
+    expect([await offerOn(tomas, 'B'), await stageOf('B'), await stageOf('D')]).toEqual(['expired', undefined, 'review']);
+    await step(24 * hour);
+    expect(await stageOf('D')).toBe('approved');
+    expect(await client.query(api.deliveries.mine, { offerId: await offer('D') })).toMatchObject({ phase: 'approved', release: { reason: 'deadline' } });
+    // What stays interactive after 72 h: A selection, C note, E downloads, F reviewer decision.
+    const a = await t.run(async ctx => (await ctx.db.query('requests').collect()).find(r => r.title === DEMO_COMMISSIONS.A.title)!);
+    expect(a.status).toBe('open');
+    expect((await client.query(api.applications.forRequest, { requestId: a._id })).applicants).toHaveLength(2);
+    expect(await stageOf('C')).toBe('paymentUnavailable');
+    expect((await client.action(api.deliveryFiles.read, { offerId: await offer('E'), version: 2, kind: 'original' })).contentType).toBe('image/png');
+    expect((await (await login('revisor')).query(api.disputes.queue, {}))?.map(c => c.status)).toEqual(['open']);
+  } finally { vi.useRealTimers(); }
+});
+
+test('MEC-002 two sessions on one demo account share the same commissions', async () => {
+  const { login, offer } = await seeded();
+  const judge1 = await login('iara'); const judge2 = await login('iara');
+  const b = await offer('B');
+  await judge1.mutation(api.applications.respond, { offerId: b, response: 'decline' });
+  expect((await judge2.query(api.applications.mine, {})).find((row: { offer: { id: string } | null }) => row.offer?.id === b)?.offer?.status).toBe('declined');
 });

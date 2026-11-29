@@ -72,10 +72,30 @@ contas abaixo. Senha: **[colar aqui só no formulário]**.
 | `demo-artista-bento` | Artista | Entrega contestada por uso de IA |
 | `demo-revisor` | Plataforma | Decidir a contestação de uso de IA |
 
-Observação para quem avalia: as contas são compartilhadas. Por segurança, cada
-conta aceita poucas entradas seguidas (depois, uma por minuto). Se aparecer
-"Muitas tentativas", aguarde um minuto ou use outra conta.
+**Antes de avaliar: exemplos compartilhados e prazos reais.** As contas e as
+encomendas A–F são as mesmas para todos os avaliadores, e os prazos do produto
+correm de verdade a partir da preparação dos dados:
+
+- **B:** a oferta para Iara expira em 24 horas e segue para Tomás, na fila de
+  reserva, que tem mais 24 horas. Depois disso, B fica sem oferta pendente.
+- **D:** sem avaliação do cliente, a entrega é aprovada automaticamente em
+  72 horas e o repasse simulado é liberado.
+- Se outro avaliador já agiu (por exemplo, recusou a oferta de B ou decidiu a
+  contestação de F), você vê o resultado dessa ação, não o estado inicial.
+
+Isso é o produto funcionando: prazos e fila de reserva são regras centrais, e
+os prazos aparecem na tela. Continuam interativos: **A** (escolher artistas e
+montar a fila), **E** (baixar o arquivo final e a licença), **F** (decidir a
+contestação, enquanto ninguém a decidiu) e **C** (mostra que o Pix está
+desligado nesta demonstração). Para ver uma etapa que já passou, assista ao
+vídeo (seção "Vídeo", abaixo), que mostra o fluxo completo desde o início.
+Para ter uma cópia só sua, no estado inicial, siga o "Quick start for judges"
+do README: `npm run demo:seed` recria A–F em poucos minutos.
+
+Por segurança, cada conta aceita poucas entradas seguidas (depois, uma por
+minuto). Se aparecer "Muitas tentativas", aguarde um minuto ou use outra conta.
 
 ## Vídeo
 
+<!-- VIDEO-LINK: substituir a linha abaixo pelo link do vídeo final. -->
 [link do vídeo final, quando gravado]
