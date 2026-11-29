@@ -97,5 +97,4 @@ minuto). Se aparecer "Muitas tentativas", aguarde um minuto ou use outra conta.
 
 ## Vídeo
 
-<!-- VIDEO-LINK: substituir a linha abaixo pelo link do vídeo final. -->
-[link do vídeo final, quando gravado]
+https://youtu.be/Wwvcd-tDZ5E (2:42, em português, com legendas)

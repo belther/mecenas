@@ -94,3 +94,9 @@ Approved by Nabo in chat on 2026-11-29 ("Yes, go ahead"). Run by the video sessi
 | `node scripts/demo-seed.mjs --production` | A open, B pendingOffer, C awaitingPayment, D review, E approved, F disputed. MECENAS_REVIEWER_USER_ID on prod matches the new reviewer user. B's first offer expires about 2026-11-30 13:35; D auto-approves about 2026-12-02 13:35 (Brasília). |
 
 Not verified: the production sign-in and the "Aceita · Pix desligado nesta demo" chip on screen (both need a sign-in; Nabo's check).
+
+### Final demo video — 2026-11-29 (Brasília)
+
+- Link: https://youtu.be/Wwvcd-tDZ5E (YouTube, unlisted). Anonymous oEmbed request returns 200, so it plays without sign-in (rule 7.2). Length 2:42 (limit 3:00), 1080p, -16.6 LUFS.
+- Screen: recorded by Claude on development (successful-fennec-849) from a fresh seed with a Playwright/Chrome screencast script; one AbacatePay sandbox Pix was generated on C (no real money). Voice and camera: Nabo. Edit: ffmpeg, then HyperFrames 0.9.106 (title card, scene labels, captions, end card), telemetry off.
+- Recording tools and raw media stay local and out of Git (`local-evidence/video/`, `.video/` excluded locally). Added to `docs/submissao.md` and the README judge note.
