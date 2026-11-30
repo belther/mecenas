@@ -97,4 +97,4 @@ minuto). Se aparecer "Muitas tentativas", aguarde um minuto ou use outra conta.
 
 ## Vídeo
 
-https://youtu.be/Wwvcd-tDZ5E (2:42, em português, com legendas)
+https://youtu.be/uB7G6Nudboc (2:42, em português, com legendas)

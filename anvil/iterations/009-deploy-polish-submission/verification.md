@@ -100,3 +100,10 @@ Not verified: the production sign-in and the "Aceita · Pix desligado nesta demo
 - Link: https://youtu.be/Wwvcd-tDZ5E (YouTube, unlisted). Anonymous oEmbed request returns 200, so it plays without sign-in (rule 7.2). Length 2:42 (limit 3:00), 1080p, -16.6 LUFS.
 - Screen: recorded by Claude on development (successful-fennec-849) from a fresh seed with a Playwright/Chrome screencast script; one AbacatePay sandbox Pix was generated on C (no real money). Voice and camera: Nabo. Edit: ffmpeg, then HyperFrames 0.9.106 (title card, scene labels, captions, end card), telemetry off.
 - Recording tools and raw media stay local and out of Git (`local-evidence/video/`, `.video/` excluded locally). Added to `docs/submissao.md` and the README judge note.
+
+### UI variant C and new demo video — 2026-11-30 (Brasília)
+
+- Nabo compared the current look with three visual-only variants (A Impeccable, B Anthropic frontend-design, C no design skill; built in separate worktrees) and chose C on 2026-11-30 ("Yes, go with C"). C is Nabo's commit d22ae35 (CSS and fonts only: `app/globals.css`, `app/layout.tsx`, `app/painel/workspace.css`; Bricolage Grotesque, Hanken Grotesk and DM Mono via `next/font/google`). Labels and logic unchanged.
+- Checks on `main` at d22ae35: `npm test` 6 Node + 91 Vitest pass; `npm run typecheck` pass; `npm run build` pass; read-only walkthrough at 1280 px and 390 px, all five accounts: no page errors, no horizontal overflow, reviewer sees only the queue.
+- Deployed 13:20: `npx convex deploy -y` (peaceful-salmon-164) and `npx vercel deploy --prod --yes` (Ready, https://mecenas-azure.vercel.app).
+- Video re-recorded on development in C's design (fresh seed; one AbacatePay sandbox Pix on C, no real money) and rebuilt with HyperFrames overlays in C's palette: https://youtu.be/uB7G6Nudboc (unlisted, anonymous oEmbed 200, 2:42, -16.6 LUFS). It replaces https://youtu.be/Wwvcd-tDZ5E in `docs/submissao.md` and the README.
